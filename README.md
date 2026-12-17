@@ -2,9 +2,9 @@
 
 Projeto prático do bootcamp **Santander - Cibersegurança do Zero à Prática**, da DIO.
 
-A proposta foi montar um laboratório fechado com duas máquinas virtuais e usar o Medusa para testar ataques de senha em três serviços diferentes: FTP, um formulário web (DVWA) e SMB. Tudo rodou em rede isolada, apenas para estudo.
+A proposta foi montar um laboratório fechado com duas máquinas virtuais e usar o Medusa para testar ataques de senha em três serviços diferentes: FTP, um formulário web (DVWA) e SMB.
 
-Vale deixar registrado logo de cara: nada disso foi feito contra sistema de terceiros. Testar força bruta em algo que não é seu, sem autorização, é crime aqui no Brasil (Lei 12.737/2012). O Metasploitable 2 existe exatamente para servir de alvo nesse tipo de exercício, então é o ambiente certo para praticar.
+Vale deixar registrado: nada disso foi feito contra sistema de terceiros. Testar força bruta em algo que não é seu, sem autorização, é crime. O Metasploitable 2 existe exatamente para servir de alvo nesse tipo de exercício, então é o ambiente certo para praticar.
 
 ## Ambiente
 
@@ -38,7 +38,7 @@ echo -e "user\nmsfadmin\nadmin\nroot" > users.txt
 echo -e "123456\npassword\nqwerty\nmsfadmin" > pass.txt
 ```
 
-Não precisei de nada enorme como a rockyou para este exercício. A ideia é demonstrar o conceito, e como o Metasploitable usa credenciais fracas (o clássico `msfadmin:msfadmin`), listas curtas já são suficientes para encontrar a combinação. As duas listas estão na pasta [`wordlists`](./wordlists).
+As duas listas estão na pasta [`wordlists`](./wordlists).
 
 ## Ataque ao FTP (força bruta)
 
@@ -89,11 +89,9 @@ Com os usuários em mãos, em vez de brute force apliquei **password spraying**.
 medusa -h 192.168.56.101 -U users.txt -p msfadmin -M smbnt -t 6
 ```
 
-Aqui vale reparar em dois detalhes: o `-p` é minúsculo (uma senha só, não uma lista) e o módulo é o `smbnt`, que é o do Medusa para SMB.
-
 Depois de encontrar uma combinação válida, confirmei o acesso de fato usando o smbclient:
 
-```bash
+```
 # listar os compartilhamentos
 smbclient -L //192.168.56.101/ -U msfadmin
 
@@ -118,7 +116,7 @@ Olhando para o que funcionou nos testes, as defesas que resolveriam a maior part
 - **Bloqueio de conta** após um número de tentativas erradas, o que inviabiliza o brute force.
 - **Autenticação em dois fatores (MFA).** Mesmo que a senha vaze, sozinha ela não entra.
 - **Desativar serviços que não são usados**, reduzindo a superfície de ataque.
-- **Fail2ban ou limite de tentativas por IP** para barrar quem fica insistindo.
+- **Limite de tentativas por IP** para barrar quem fica insistindo.
 - **Logs e monitoramento** para perceber tentativas de login fora do normal.
 - **Atualizar protocolos antigos**: trocar FTP por SFTP/FTPS e desativar o SMBv1.
 
